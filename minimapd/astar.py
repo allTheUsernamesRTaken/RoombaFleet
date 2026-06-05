@@ -20,8 +20,11 @@ Simplifications (on purpose)
 ----------------------------
 * Single agent only -- there is no notion of time or of other agents here.
   Multi-agent collision avoidance is layered on top later (separate module).
-* No diagonal moves and no explicit ``wait`` action.
-* Step cost is always 1.
+* No diagonal moves. Step cost is always 1.
+* A ``wait`` action (staying in the current cell) is supported behind an
+  ``allow_wait`` flag, but it is OFF by default. See ``astar`` for why: in this
+  timeless single-agent setting waiting can never shorten a path, so it is only
+  meaningful once we move to time-expanded (space-time) planning later on.
 """
 
 from __future__ import annotations
@@ -37,8 +40,25 @@ def manhattan(a: Cell, b: Cell) -> int:
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 
-def astar(grid_map: GridMap, start: Cell, goal: Cell) -> Optional[List[Cell]]:
+def astar(
+    grid_map: GridMap,
+    start: Cell,
+    goal: Cell,
+    allow_wait: bool = False,
+) -> Optional[List[Cell]]:
     """Find a shortest 4-connected path from ``start`` to ``goal``.
+
+    Parameters
+    ----------
+    grid_map, start, goal
+        The map and the two endpoints (``(row, col)`` tuples).
+    allow_wait
+        If True, "stay in the current cell" is offered as an extra move. This
+        is a hook for **later** time-expanded / multi-agent planning, where an
+        agent sometimes has to wait for another to pass. In the current
+        timeless single-agent search it has NO effect on the result: waiting
+        costs 1 step but makes no spatial progress, so it can never beat simply
+        moving, and A* will never choose it on an optimal path. Off by default.
 
     Returns
     -------
@@ -83,7 +103,7 @@ def astar(grid_map: GridMap, start: Cell, goal: Cell) -> Optional[List[Cell]]:
         # was pushed, skip the stale copy.
         current_g = g_score[current]
 
-        for neighbor in grid_map.neighbors(current):
+        for neighbor in grid_map.neighbors(current, allow_wait=allow_wait):
             tentative_g = current_g + 1  # unit step cost
             # Relax: keep this neighbor only if it's the first or a cheaper path.
             if tentative_g < g_score.get(neighbor, float("inf")):

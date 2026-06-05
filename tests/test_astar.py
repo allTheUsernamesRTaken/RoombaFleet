@@ -101,6 +101,80 @@ def test_out_of_bounds_endpoints_return_none():
     assert astar(grid, (0, 0), (3, 3)) is None
 
 
+def test_path_never_passes_through_obstacles():
+    # Explicit check for requirement #5: not one cell of the path may be a '#'.
+    grid = GridMap.from_ascii([
+        "..........",
+        ".####.###.",
+        ".#......#.",
+        ".#.####.#.",
+        "...#......",
+        ".###.####.",
+    ])
+    path = astar(grid, (0, 0), (5, 9))
+    assert path is not None
+    assert all(grid.is_free(cell) for cell in path)
+    assert all(grid.grid[cell] == GridMap.FREE for cell in path)
+
+
+def test_path_uses_only_adjacent_moves():
+    # Explicit check for requirement #6: every step moves exactly one cell in
+    # one of the four directions (Manhattan distance 1 between consecutive
+    # cells -- no jumps, no diagonals).
+    grid = GridMap.from_ascii([
+        "......",
+        "..##..",
+        "..##..",
+        "......",
+    ])
+    path = astar(grid, (0, 0), (3, 5))
+    assert path is not None
+    for a, b in zip(path, path[1:]):
+        assert manhattan(a, b) == 1
+
+
+def test_wait_action_does_not_change_optimal_path_length():
+    # Enabling the wait action must not change the answer in the timeless
+    # single-agent search: waiting can never shorten an optimal path.
+    grid = GridMap.from_ascii([
+        ".....",
+        ".###.",
+        ".....",
+    ])
+    start, goal = (0, 0), (2, 4)
+    without_wait = astar(grid, start, goal, allow_wait=False)
+    with_wait = astar(grid, start, goal, allow_wait=True)
+    assert without_wait is not None and with_wait is not None
+    assert len(with_wait) == len(without_wait)
+    assert is_valid_path(grid, with_wait, start, goal)
+
+
+def test_neighbors_wait_action_is_opt_in():
+    grid = GridMap.empty(3, 3)
+    assert (1, 1) not in grid.neighbors((1, 1))                    # default: no wait
+    assert (1, 1) in grid.neighbors((1, 1), allow_wait=True)       # opt-in: wait present
+
+
+def test_render_shows_all_glyph_types():
+    grid = GridMap.from_ascii([
+        "...",
+        ".#.",
+        "...",
+    ])
+    start, goal = (0, 0), (2, 2)
+    path = astar(grid, start, goal)
+    picture = grid.render(path=path, start=start, goal=goal)
+    assert GridMap.GLYPH_OBSTACLE in picture   # obstacle
+    assert GridMap.GLYPH_FREE in picture       # at least one empty cell
+    assert GridMap.GLYPH_START in picture      # start
+    assert GridMap.GLYPH_GOAL in picture       # goal
+    assert GridMap.GLYPH_PATH in picture       # path cell(s) between endpoints
+    # The rendered picture is a rectangle matching the grid's dimensions.
+    rows = picture.split("\n")
+    assert len(rows) == grid.n_rows
+    assert all(len(row) == grid.n_cols for row in rows)
+
+
 def test_neighbors_are_4_connected_and_free():
     grid = GridMap.from_ascii([
         "...",

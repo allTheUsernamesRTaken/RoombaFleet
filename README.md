@@ -25,8 +25,10 @@ This repo is being built in milestones. **Implemented so far:**
 | ------ | ------------ |
 | `minimapd/grid.py` | `GridMap` warehouse grid (free cells / obstacles), ASCII rendering, neighbor queries |
 | `minimapd/astar.py` | Single-agent A* shortest path (4-connected, Manhattan heuristic) |
+| `minimapd/collisions.py` | Multi-agent vertex/edge collision checks over time, with path padding |
 | `examples/simple_demo.py` | Plans and prints a path on a small warehouse map |
 | `tests/test_astar.py` | Unit tests for A* and the grid |
+| `tests/test_collisions.py` | Unit tests for the collision checker |
 
 **Planned (not built yet):** pickup-and-delivery tasks, multiple agents,
 collision checks in time, a prioritized-planning baseline, a simplified
@@ -40,7 +42,7 @@ minimapd/
   astar.py         # done
   task.py          # planned: pickup/delivery task definition
   agent.py         # planned: agent state
-  collisions.py    # planned: vertex/edge collision checks over time
+  collisions.py    # done: vertex/edge collision checks over time
   planners.py      # planned: prioritized planning baseline
   simulator.py     # planned: the MAPD / token-passing loop
   visualize.py     # planned: matplotlib animation
@@ -50,7 +52,7 @@ examples/
   benchmark_demo.py# planned
 tests/
   test_astar.py    # done
-  test_collisions.py # planned
+  test_collisions.py # done
 README.md
 requirements.txt
 ```
@@ -102,7 +104,9 @@ right, which matches how the ASCII map is printed. Movement is **4-connected**
   milestone.
 - Obstacles are fully blocking. We don't model shelves you can drive under but
   not stop on.
-- No `wait` action yet (it only matters once agents must yield to each other).
+- A `wait` action exists only as an opt-in hook (`astar(..., allow_wait=True)`)
+  for later time-expanded planning; it has no effect on the current timeless
+  single-agent search and is off by default.
 - This is a teaching/learning implementation. It is **not** optimized, **not**
   research-grade, and makes no state-of-the-art claims.
 

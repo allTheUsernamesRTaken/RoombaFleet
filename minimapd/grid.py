@@ -38,6 +38,14 @@ class GridMap:
     FREE = 0
     OBSTACLE = 1
 
+    # Glyphs used by ``render``. Kept in one place so the legend and the
+    # drawing code can never drift apart.
+    GLYPH_FREE = "."
+    GLYPH_OBSTACLE = "#"
+    GLYPH_START = "S"
+    GLYPH_GOAL = "G"
+    GLYPH_PATH = "*"
+
     def __init__(self, grid: Sequence[Sequence[int]]):
         # Copy into a numpy array so callers can't mutate our internals by
         # accident, and so we get cheap shape/bounds handling.
@@ -87,17 +95,25 @@ class GridMap:
         """True if the cell is inside the grid AND not an obstacle."""
         return self.in_bounds(cell) and self.grid[cell] == self.FREE
 
-    def neighbors(self, cell: Cell) -> List[Cell]:
-        """The free 4-connected neighbors of ``cell`` (up, down, left, right).
+    def neighbors(self, cell: Cell, allow_wait: bool = False) -> List[Cell]:
+        """The free successors of ``cell``.
 
-        Movement is 4-connected: no diagonals. A ``wait`` action (staying put)
-        is intentionally *not* included here -- that becomes relevant only once
-        multiple agents must avoid each other in time, so we leave it out of the
-        single-agent layer to keep A* simple.
+        Movement is 4-connected: up, down, left, right -- no diagonals. Only
+        free, in-bounds cells are returned.
+
+        If ``allow_wait`` is True, ``cell`` itself is appended as a successor:
+        the "wait" action of staying put for one step. We keep it off by
+        default because it is only useful for time-expanded planning (an agent
+        pausing to let another pass). In the single-agent search it makes no
+        difference -- see ``astar`` for the explanation -- but having the hook
+        here means the same neighbor function can be reused later.
         """
         r, c = cell
         candidates = [(r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)]
-        return [n for n in candidates if self.is_free(n)]
+        result = [n for n in candidates if self.is_free(n)]
+        if allow_wait and self.is_free(cell):
+            result.append(cell)
+        return result
 
     def free_cells(self) -> List[Cell]:
         """Every free cell, in row-major order (useful for placing agents)."""
@@ -124,8 +140,11 @@ class GridMap:
         are used automatically.
         """
         # Start from the raw obstacle/free picture.
-        chars = [["#" if self.grid[r, c] == self.OBSTACLE else "." for c in range(self.n_cols)]
-                 for r in range(self.n_rows)]
+        chars = [
+            [self.GLYPH_OBSTACLE if self.grid[r, c] == self.OBSTACLE else self.GLYPH_FREE
+             for c in range(self.n_cols)]
+            for r in range(self.n_rows)
+        ]
 
         path = list(path) if path is not None else []
         if path:
@@ -136,13 +155,14 @@ class GridMap:
             for cell in path:
                 if self.in_bounds(cell):
                     r, c = cell
-                    chars[r][c] = "*"
+                    chars[r][c] = self.GLYPH_PATH
 
-        # Draw endpoints last so they overwrite the '*' markers.
+        # Draw endpoints last so they overwrite the path markers and stay
+        # visible. Goal is drawn after start, so if start == goal you see 'G'.
         if start is not None and self.in_bounds(start):
-            chars[start[0]][start[1]] = "S"
+            chars[start[0]][start[1]] = self.GLYPH_START
         if goal is not None and self.in_bounds(goal):
-            chars[goal[0]][goal[1]] = "G"
+            chars[goal[0]][goal[1]] = self.GLYPH_GOAL
 
         return "\n".join("".join(row) for row in chars)
 
