@@ -1,0 +1,113 @@
+# MiniMAPD
+
+A **minimal, student-built** multi-agent pickup-and-delivery (MAPD) warehouse
+simulator, written to help me understand how multi-agent path-finding ideas
+turn into runnable experiment code.
+
+It is inspired by the problem setting in *"Lifelong Multi-Agent Path Finding
+for Online Pickup and Delivery Tasks"* (Hang Ma, Jiaoyang Li, T. K. Satish
+Kumar, Sven Koenig). **This is not a reproduction of that paper and not a novel
+algorithm.** It is a learning project: simple baselines, small experiments,
+honest limitations.
+
+## Why this exists
+
+I have robotics/software experience from FRC and personal coding projects, but
+I only have one physical robot at home. Multi-robot coordination needs *many*
+agents and *reproducible* experiments, so I'm studying the problem in
+simulation instead.
+
+## Status
+
+This repo is being built in milestones. **Implemented so far:**
+
+| Module | What it does |
+| ------ | ------------ |
+| `minimapd/grid.py` | `GridMap` warehouse grid (free cells / obstacles), ASCII rendering, neighbor queries |
+| `minimapd/astar.py` | Single-agent A* shortest path (4-connected, Manhattan heuristic) |
+| `examples/simple_demo.py` | Plans and prints a path on a small warehouse map |
+| `tests/test_astar.py` | Unit tests for A* and the grid |
+
+**Planned (not built yet):** pickup-and-delivery tasks, multiple agents,
+collision checks in time, a prioritized-planning baseline, a simplified
+Token-Passing-style MAPD loop, simulation metrics, a matplotlib animation, and
+a benchmark script. The intended final layout is:
+
+```
+minimapd/
+  __init__.py
+  grid.py          # done
+  astar.py         # done
+  task.py          # planned: pickup/delivery task definition
+  agent.py         # planned: agent state
+  collisions.py    # planned: vertex/edge collision checks over time
+  planners.py      # planned: prioritized planning baseline
+  simulator.py     # planned: the MAPD / token-passing loop
+  visualize.py     # planned: matplotlib animation
+  benchmark.py     # planned: experiment runner -> CSV
+examples/
+  simple_demo.py   # done
+  benchmark_demo.py# planned
+tests/
+  test_astar.py    # done
+  test_collisions.py # planned
+README.md
+requirements.txt
+```
+
+## Setup
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+(Only `numpy` is needed for the parts implemented so far; `matplotlib`,
+`pandas`, and `pytest` are for later milestones / the test suite.)
+
+## Run the demo
+
+```bash
+python examples/simple_demo.py
+```
+
+You should see the warehouse map, the planned path's coordinates, and an ASCII
+picture with `S` (start), `G` (goal), `*` (path), `#` (obstacle), `.` (free).
+
+## Run the tests
+
+With pytest:
+
+```bash
+python -m pytest -q
+```
+
+Or, without installing pytest, run the test file directly (it has a built-in
+runner):
+
+```bash
+python tests/test_astar.py
+```
+
+## Coordinate convention
+
+Cells are `(row, col)` integer tuples. `row` grows downward, `col` grows to the
+right, which matches how the ASCII map is printed. Movement is **4-connected**
+(up/down/left/right) with unit step cost; no diagonals.
+
+## Honest limitations
+
+- A* here is **single-agent and timeless**: it ignores other agents. Real MAPD
+  needs collision avoidance in *space-time* (two agents can't occupy the same
+  cell at the same step, nor swap across an edge). That layer is a later
+  milestone.
+- Obstacles are fully blocking. We don't model shelves you can drive under but
+  not stop on.
+- No `wait` action yet (it only matters once agents must yield to each other).
+- This is a teaching/learning implementation. It is **not** optimized, **not**
+  research-grade, and makes no state-of-the-art claims.
+
+## Reference
+
+Hang Ma, Jiaoyang Li, T. K. Satish Kumar, Sven Koenig.
+*"Lifelong Multi-Agent Path Finding for Online Pickup and Delivery Tasks."*
+AAMAS 2017.
