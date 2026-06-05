@@ -31,10 +31,12 @@ This repo is being built in milestones. **Implemented so far:**
 | `minimapd/agent.py` | Lightweight agent state for the simulator |
 | `minimapd/token_passing.py` | Simplified Token Passing-style planner with a shared reservation token |
 | `minimapd/simulator.py` | Simple online MAPD loop: generate, token-plan, move, complete, collect metrics |
+| `minimapd/benchmark.py` | Reusable small benchmark sweep logic and CSV/table helpers |
 | `examples/export_simulation.py` | Exports a simulation timeline to `outputs/simulation.json` for the browser viewer |
-| `examples/simple_demo.py` | End-to-end tour: A*, prioritized planning (5 agents), collision check, metrics, ASCII timeline |
+| `examples/simple_demo.py` | End-to-end tour: A*, prioritized planning (5 agents), collision check, metrics, ASCII/GIF timeline |
 | `examples/mapd_demo.py` | 50-timestep pickup-and-delivery demo with 5 agents |
 | `examples/token_passing_comparison_demo.py` | Side-by-side static MAPF vs online simplified Token Passing-style MAPD demo |
+| `examples/benchmark_demo.py` | Runs a quick benchmark sweep and writes `outputs/benchmark_results.csv` |
 | `viewer/` | Plain HTML/CSS/JavaScript step-through visualizer for exported simulation JSON |
 | `tests/test_astar.py` | Unit tests for A* and the grid |
 | `tests/test_collisions.py` | Unit tests for the collision checker |
@@ -42,9 +44,6 @@ This repo is being built in milestones. **Implemented so far:**
 | `tests/test_simulator.py` | Unit tests for task generation, assignment, completion, and failed-plan counting |
 | `tests/test_token_passing.py` | Unit tests for token reservations, safe waiting, and failed token plans |
 | `tests/test_export_simulation.py` | Unit test for the visualizer export JSON contract |
-
-**Planned (not built yet):** a matplotlib animation and a benchmark script. The
-intended final layout is:
 
 ```
 minimapd/
@@ -57,14 +56,13 @@ minimapd/
   planners.py      # done: prioritized planning baseline (space-time A*)
   token_passing.py # done: simplified Token Passing-style reservation planner
   simulator.py     # done: simple MAPD loop using the token planner
-  visualize.py     # planned: matplotlib animation
-  benchmark.py     # planned: experiment runner -> CSV
+  benchmark.py     # done: small experiment runner -> CSV/table
 examples/
   simple_demo.py     # done (A* + prioritized planning + collisions + metrics + viz)
   mapd_demo.py       # done (simplified Token Passing-style pickup-and-delivery)
   token_passing_comparison_demo.py # done (static MAPF vs online MAPD)
   export_simulation.py # done (writes outputs/simulation.json)
-  benchmark_demo.py  # planned
+  benchmark_demo.py  # done (writes outputs/benchmark_results.csv)
 viewer/
   index.html       # done: local step-through viewer
   style.css        # done
@@ -88,7 +86,7 @@ python -m pip install -r requirements.txt
 ```
 
 (Only `numpy` is needed for the parts implemented so far; `matplotlib`,
-`pandas`, and `pytest` are for later milestones / the test suite.)
+`pandas`, and `pytest` support animation, CSV analysis, and the test suite.)
 
 ## Run the demo
 
@@ -100,6 +98,12 @@ It runs five short sections: (1) A* for one agent (with an `S`/`G`/`*`/`#`/`.`
 ASCII picture), (2) prioritized planning for 5 agents, (3) a collision check on
 the joint plan, (4) total-path-length and makespan metrics, and (5) a
 step-by-step ASCII "animation" of the agents moving without colliding.
+
+To also save the timeline as a small GIF:
+
+```bash
+python examples/simple_demo.py --animate --save outputs/demo.gif
+```
 
 For the online simplified Token Passing-style pickup-and-delivery loop:
 
@@ -116,6 +120,17 @@ To compare static prioritized planning with online pickup-and-delivery:
 ```bash
 python examples/token_passing_comparison_demo.py
 ```
+
+To run the small benchmark sweep:
+
+```bash
+python examples/benchmark_demo.py
+```
+
+It varies random seeds, agent counts (5, 10, 20, 30), and task generation
+rates. It writes raw rows to `outputs/benchmark_results.csv` and prints a small
+summary table. Throughput means completed tasks per timestep; average
+completion time means how long finished tasks spent from creation to delivery.
 
 ## Browser step-through viewer
 
