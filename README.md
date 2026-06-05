@@ -27,8 +27,7 @@ This repo is being built in milestones. **Implemented so far:**
 | `minimapd/astar.py` | Single-agent A* shortest path (4-connected, Manhattan heuristic) |
 | `minimapd/collisions.py` | Multi-agent vertex/edge collision checks over time, with path padding |
 | `minimapd/planners.py` | Prioritized planning baseline + time-expanded (space-time) A* + metrics |
-| `examples/simple_demo.py` | Plans and prints a path on a small warehouse map |
-| `examples/prioritized_demo.py` | Plans 5 agents by priority, prints metrics, verifies no collisions |
+| `examples/simple_demo.py` | End-to-end tour: A*, prioritized planning (5 agents), collision check, metrics, ASCII timeline |
 | `tests/test_astar.py` | Unit tests for A* and the grid |
 | `tests/test_collisions.py` | Unit tests for the collision checker |
 | `tests/test_planners.py` | Unit tests for prioritized planning (incl. head-on swap avoidance) |
@@ -51,8 +50,7 @@ minimapd/
   visualize.py     # planned: matplotlib animation
   benchmark.py     # planned: experiment runner -> CSV
 examples/
-  simple_demo.py     # done
-  prioritized_demo.py# done
+  simple_demo.py     # done (A* + prioritized planning + collisions + metrics + viz)
   benchmark_demo.py  # planned
 tests/
   test_astar.py    # done
@@ -77,8 +75,10 @@ python -m pip install -r requirements.txt
 python examples/simple_demo.py
 ```
 
-You should see the warehouse map, the planned path's coordinates, and an ASCII
-picture with `S` (start), `G` (goal), `*` (path), `#` (obstacle), `.` (free).
+It runs five short sections: (1) A* for one agent (with an `S`/`G`/`*`/`#`/`.`
+ASCII picture), (2) prioritized planning for 5 agents, (3) a collision check on
+the joint plan, (4) total-path-length and makespan metrics, and (5) a
+step-by-step ASCII "animation" of the agents moving without colliding.
 
 ## Run the tests
 
