@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MiniMAPD Step Viewer</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="layout">
+      <section class="viewer-shell" aria-label="Simulation viewer">
+        <div class="topbar">
+          <div>
+            <h1>MiniMAPD Step Viewer</h1>
+            <p id="dataSource">Loading simulation data...</p>
+          </div>
+          <div class="stats">
+            <span>t=<strong id="timestep">0</strong></span>
+            <span>done=<strong id="completedTasks">0</strong></span>
+            <span>avg=<strong id="averageTime">0.00</strong></span>
+          </div>
+        </div>
+
+        <canvas id="gridCanvas" width="880" height="560" aria-label="Warehouse grid"></canvas>
+
+        <div class="controls" aria-label="Playback controls">
+          <button id="playButton" type="button">Play</button>
+          <button id="pauseButton" type="button">Pause</button>
+          <button id="backButton" type="button">Back</button>
+          <button id="forwardButton" type="button">Forward</button>
+          <button id="resetButton" type="button">Reset</button>
+          <label class="speed-control">
+            Speed
+            <input id="speedSlider" type="range" min="1" max="8" value="3">
+          </label>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Frame details">
+        <h2>Agents</h2>
+        <div id="agentList" class="list"></div>
+
+        <h2>Active Tasks</h2>
+        <div id="taskList" class="list"></div>
+      </aside>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

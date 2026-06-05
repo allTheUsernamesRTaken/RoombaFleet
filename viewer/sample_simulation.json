@@ -1,0 +1,67 @@
+{
+  "grid": {
+    "width": 7,
+    "height": 5,
+    "obstacles": [[1, 2], [2, 2], [3, 2], [1, 4], [2, 4], [3, 4]]
+  },
+  "obstacles": [[1, 2], [2, 2], [3, 2], [1, 4], [2, 4], [3, 4]],
+  "agents": [
+    { "agent_id": 1, "start": [0, 0] },
+    { "agent_id": 2, "start": [4, 6] }
+  ],
+  "tasks": [
+    {
+      "task_id": 1,
+      "pickup": [0, 3],
+      "delivery": [4, 3],
+      "created_time": 0,
+      "assigned_time": 0,
+      "completed_time": 8,
+      "status": "completed"
+    }
+  ],
+  "frames": [
+    {
+      "timestep": 0,
+      "agent_positions": { "1": [0, 0], "2": [4, 6] },
+      "agent_statuses": { "1": "to_pickup", "2": "idle" },
+      "active_tasks": [{ "task_id": 1, "pickup": [0, 3], "delivery": [4, 3], "status": "assigned" }],
+      "completed_task_count": 0,
+      "planned_paths": { "1": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [3, 3], [4, 3]] }
+    },
+    {
+      "timestep": 1,
+      "agent_positions": { "1": [0, 1], "2": [4, 6] },
+      "agent_statuses": { "1": "to_pickup", "2": "idle" },
+      "active_tasks": [{ "task_id": 1, "pickup": [0, 3], "delivery": [4, 3], "status": "assigned" }],
+      "completed_task_count": 0,
+      "planned_paths": { "1": [[0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [3, 3], [4, 3]] }
+    },
+    {
+      "timestep": 4,
+      "agent_positions": { "1": [0, 3], "2": [4, 6] },
+      "agent_statuses": { "1": "to_delivery", "2": "idle" },
+      "active_tasks": [{ "task_id": 1, "pickup": [0, 3], "delivery": [4, 3], "status": "assigned" }],
+      "completed_task_count": 0,
+      "planned_paths": { "1": [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3]] }
+    },
+    {
+      "timestep": 8,
+      "agent_positions": { "1": [4, 3], "2": [4, 6] },
+      "agent_statuses": { "1": "idle", "2": "idle" },
+      "active_tasks": [],
+      "completed_task_count": 1,
+      "planned_paths": {}
+    }
+  ],
+  "metrics": {
+    "completed_tasks": 1,
+    "average_completion_time": 8,
+    "average_service_time": 8,
+    "throughput": 0.125,
+    "failed_plans": 0,
+    "replans": 0,
+    "current_timestep": 8,
+    "pending_tasks": 0
+  }
+}

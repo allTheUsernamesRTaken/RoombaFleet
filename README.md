@@ -31,14 +31,17 @@ This repo is being built in milestones. **Implemented so far:**
 | `minimapd/agent.py` | Lightweight agent state for the simulator |
 | `minimapd/token_passing.py` | Simplified Token Passing-style planner with a shared reservation token |
 | `minimapd/simulator.py` | Simple online MAPD loop: generate, token-plan, move, complete, collect metrics |
+| `examples/export_simulation.py` | Exports a simulation timeline to `outputs/simulation.json` for the browser viewer |
 | `examples/simple_demo.py` | End-to-end tour: A*, prioritized planning (5 agents), collision check, metrics, ASCII timeline |
 | `examples/mapd_demo.py` | 50-timestep pickup-and-delivery demo with 5 agents |
 | `examples/token_passing_comparison_demo.py` | Side-by-side static MAPF vs online simplified Token Passing-style MAPD demo |
+| `viewer/` | Plain HTML/CSS/JavaScript step-through visualizer for exported simulation JSON |
 | `tests/test_astar.py` | Unit tests for A* and the grid |
 | `tests/test_collisions.py` | Unit tests for the collision checker |
 | `tests/test_planners.py` | Unit tests for prioritized planning (incl. head-on swap avoidance) |
 | `tests/test_simulator.py` | Unit tests for task generation, assignment, completion, and failed-plan counting |
 | `tests/test_token_passing.py` | Unit tests for token reservations, safe waiting, and failed token plans |
+| `tests/test_export_simulation.py` | Unit test for the visualizer export JSON contract |
 
 **Planned (not built yet):** a matplotlib animation and a benchmark script. The
 intended final layout is:
@@ -60,13 +63,20 @@ examples/
   simple_demo.py     # done (A* + prioritized planning + collisions + metrics + viz)
   mapd_demo.py       # done (simplified Token Passing-style pickup-and-delivery)
   token_passing_comparison_demo.py # done (static MAPF vs online MAPD)
+  export_simulation.py # done (writes outputs/simulation.json)
   benchmark_demo.py  # planned
+viewer/
+  index.html       # done: local step-through viewer
+  style.css        # done
+  app.js           # done
+  sample_simulation.json # done: fallback sample data
 tests/
   test_astar.py    # done
   test_collisions.py # done
   test_planners.py # done
   test_simulator.py # done
   test_token_passing.py # done
+  test_export_simulation.py # done
 README.md
 requirements.txt
 ```
@@ -106,6 +116,26 @@ To compare static prioritized planning with online pickup-and-delivery:
 ```bash
 python examples/token_passing_comparison_demo.py
 ```
+
+## Browser step-through viewer
+
+This is a lightweight debugging/educational viewer, not a production dashboard.
+The simulation still runs in Python; the browser only visualizes exported JSON.
+
+1. Export a simulation from the repo root:
+
+```bash
+python examples/export_simulation.py
+```
+
+2. Open `viewer/index.html` in a browser.
+
+3. Use play, pause, step forward, step backward, reset, and the speed slider to
+   inspect the simulation timeline.
+
+The viewer tries to load `outputs/simulation.json` first. It also includes
+`viewer/sample_simulation.json` and an embedded sample so the page still works
+when a browser blocks local JSON loading from `file://`.
 
 ## Run the tests
 

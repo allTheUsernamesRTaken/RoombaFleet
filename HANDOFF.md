@@ -1,167 +1,288 @@
-# MiniMAPD — Handoff / Progress Doc
+# MiniMAPD - Handoff / Progress Doc
 
-A handoff note for whoever (human or another Claude Code instance) continues this
-project. Read this together with `README.md`. Last updated after the static
-multi-agent planning milestone.
+A handoff note for whoever (human or another Codex instance) continues this
+project. Read this together with `README.md`. Last updated after the simplified
+Token Passing-style MAPD loop and browser step-through viewer milestones.
 
 ---
 
-## 1. What this project is
+## 1. What This Project Is
 
-A **minimal, student-built** multi-agent pickup-and-delivery (MAPD) warehouse
-simulator, inspired by the problem setting in *"Lifelong Multi-Agent Path
-Finding for Online Pickup and Delivery Tasks"* (Hang Ma et al., AAMAS 2017).
+A minimal, student-built multi-agent pickup-and-delivery (MAPD) warehouse
+simulator, inspired by the problem setting in "Lifelong Multi-Agent Path
+Finding for Online Pickup and Delivery Tasks" (Hang Ma et al., AAMAS 2017).
 
-**Explicit non-goals** (these are commitments — do not violate them):
+Explicit non-goals:
 - NOT a research-grade system, NOT a paper reproduction, NOT state-of-the-art.
-- NO web app, NO ROS, NO real-robot dependency, NO heavy dependencies.
-- Keep everything **simple, readable, reproducible, and honestly documented**.
+- NO ROS, NO real-robot dependency, NO database, NO web framework, NO heavy
+  dependencies.
+- Keep everything simple, readable, reproducible, and honestly documented.
 - Code should look student-written, not like a production framework. Comments
-  should explain the *algorithmic idea* and *any simplifications*.
+  should explain the algorithmic idea and simplifications.
 
-The audience is robotics / multi-agent-planning professors evaluating whether
-the author can read a paper, implement baselines, run experiments, visualize,
-and document limitations honestly.
+The browser viewer is only a local debugging/educational visualizer for exported
+JSON. Simulation and planning logic stay in Python.
 
-Tech stack: Python 3.10+, numpy, matplotlib, pandas (only where needed), pytest
-(optional). Nothing else.
-
----
-
-## 2. Current status — what works today
-
-| Module | Status | What it does |
-| ------ | ------ | ------------ |
-| `minimapd/grid.py` | done | `GridMap`: free/obstacle grid, `from_ascii`, `empty`, `neighbors` (4-connected, optional `allow_wait`), `free_cells`, ASCII `render(path, start, goal)` with glyph constants |
-| `minimapd/astar.py` | done | `astar(grid, start, goal, allow_wait=False)` single-agent shortest path; `manhattan` heuristic |
-| `minimapd/collisions.py` | done | `Collision` dataclass; `pad_paths`; `detect_vertex_collisions`; `detect_edge_collisions`; `detect_collisions`; `has_collision` |
-| `minimapd/planners.py` | done | `spacetime_astar` (time-expanded A* avoiding reservations); `prioritized_planning` -> `PlanResult`; `plan_metrics` |
-| `examples/simple_demo.py` | done | End-to-end tour: A* -> prioritized planning (5 agents) -> collision check -> metrics -> ASCII timeline animation |
-| `tests/test_astar.py` | done | 13 tests |
-| `tests/test_collisions.py` | done | 11 tests |
-| `tests/test_planners.py` | done | 6 tests |
-
-**All 30 tests pass.** The demo runs without crashing.
-
-### Not built yet (the remaining roadmap)
-- `minimapd/task.py` — pickup-and-delivery task: a pickup cell + a delivery cell.
-- `minimapd/agent.py` — agent state (id, location, current task, carrying?).
-- `minimapd/simulator.py` — the **simplified Token-Passing-style MAPD loop**:
-  tasks arrive over time, idle agents claim them, the planner routes agents,
-  the world steps forward. This is the central remaining piece.
-- `minimapd/visualize.py` — matplotlib animation (the current demo only does
-  ASCII; this adds a real figure/animation).
-- `minimapd/benchmark.py` + `examples/benchmark_demo.py` — sweep parameters
-  (#agents, map, #tasks), collect metrics into a pandas DataFrame / CSV.
-- `tests/test_collisions.py` exists; consider `test_simulator.py` later.
+Tech stack:
+- Python 3.10+
+- numpy
+- pytest if available
+- Plain HTML/CSS/JavaScript for the viewer
+- matplotlib/pandas are listed for possible later milestones, but not required
+  by the current viewer.
 
 ---
 
-## 3. How to run
+## 2. Current Status - What Works Today
+
+| Module/File | Status | What it does |
+| --- | --- | --- |
+| `minimapd/grid.py` | done | `GridMap`: free/obstacle grid, ASCII construction/rendering, 4-connected neighbors, free-cell listing |
+| `minimapd/astar.py` | done | Single-agent A* with Manhattan heuristic |
+| `minimapd/collisions.py` | done | Vertex and edge-swap collision checks over timestep-indexed paths |
+| `minimapd/planners.py` | done | Space-time A* and static prioritized planning baseline |
+| `minimapd/task.py` | done | `Task` dataclass and `RandomTaskGenerator` |
+| `minimapd/agent.py` | done | Lightweight `Agent` dataclass with location, assigned task, path, status |
+| `minimapd/token_passing.py` | done | Simplified Token Passing-style planner with shared reservation token |
+| `minimapd/simulator.py` | done | Online MAPD loop: generate tasks, token-plan for idle agents, move agents, complete tasks, record metrics |
+| `examples/simple_demo.py` | done | Static A*/prioritized-planning demo with ASCII timeline |
+| `examples/mapd_demo.py` | done | 50-step online pickup-and-delivery demo |
+| `examples/token_passing_comparison_demo.py` | done | Static prioritized planning vs online simplified Token Passing-style MAPD comparison |
+| `examples/export_simulation.py` | done | Exports `outputs/simulation.json` for the browser viewer |
+| `viewer/` | done | Plain local HTML/CSS/JS step-through viewer using canvas |
+| `outputs/simulation.json` | generated | Current exported demo timeline, 51 frames |
+| `tests/*.py` | done | Standalone-runnable tests; current suite has 38 passing tests |
+
+Verified most recently:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+# 38 passed
+```
+
+Also verified:
+- `.\.venv\Scripts\python.exe examples\export_simulation.py`
+  wrote `outputs/simulation.json`.
+- `node --check viewer\app.js` passed.
+- A temporary local HTTP server returned `200` for both
+  `/viewer/index.html` and `/outputs/simulation.json`.
+
+Note: the in-app browser runtime itself hit a Windows sandbox spawn issue during
+verification, so no screenshot was captured. The static files and JSON responses
+were checked successfully.
+
+---
+
+## 3. How To Run
 
 From the project root `MiniMAPD/`:
 
-```bash
-# Demo (the best overview of everything working)
-python examples/simple_demo.py
+```powershell
+# Static MAPF demo
+.\.venv\Scripts\python.exe examples\simple_demo.py
 
-# Tests — pytest is OPTIONAL. Each test file has a built-in standalone runner.
-python tests/test_astar.py
-python tests/test_collisions.py
-python tests/test_planners.py
+# Online MAPD demo
+.\.venv\Scripts\python.exe examples\mapd_demo.py
 
-# If pytest is installed:
-python -m pytest -q
+# Static vs online comparison
+.\.venv\Scripts\python.exe examples\token_passing_comparison_demo.py
+
+# Export data for the browser viewer
+.\.venv\Scripts\python.exe examples\export_simulation.py
+
+# Tests
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-> NOTE: pytest is **not currently installed** in the dev environment, which is
-> why every test file ends with an `if __name__ == "__main__":` block that runs
-> its `test_*` functions and prints PASS/FAIL. Keep that pattern for new test
-> files so the suite works without pytest.
+Browser viewer:
 
-The repo is **not a git repository yet**. If you want history, `git init` and add
-a `.gitignore` for `__pycache__/` and `*.pyc`.
+```powershell
+.\.venv\Scripts\python.exe examples\export_simulation.py
+.\.venv\Scripts\python.exe -m http.server 8765 --bind 127.0.0.1
+```
 
----
+Then open:
 
-## 4. Key conventions & design decisions (read before editing)
+```text
+http://127.0.0.1:8765/viewer/index.html
+```
 
-These choices are load-bearing; new code should follow them.
+You can also open `viewer/index.html` directly, but some browsers block
+`fetch()` from `file://`. The viewer tries, in order:
+1. `../outputs/simulation.json`
+2. `viewer/sample_simulation.json`
+3. an embedded sample object in `viewer/app.js`
 
-- **Coordinates are `(row, col)` tuples.** `row` grows down, `col` grows right —
-  matches ASCII printing. Used everywhere. Don't switch to `(x, y)`.
-- **Movement is 4-connected**, unit step cost, no diagonals.
-- **`wait` action**: staying in place for one step. Off by default in plain
-  `astar` (it can never help a timeless single-agent search). It is essential
-  in `spacetime_astar`, which always uses `allow_wait=True`.
-- **Paths are lists of cells indexed by timestep**: `path[t]` = where the agent
-  is at time `t`. `path[0]` is the start, `path[-1]` is the goal. `len(path)-1`
-  = number of moves = that agent's cost.
-- **"Park at goal" assumption**: once an agent finishes, it waits on its goal
-  forever. `pad_paths` implements this by repeating the last cell; reservation
-  tables in `planners.py` block a finished agent's goal cell for all later `t`.
-- **Two collision types only** (standard MAPF): *vertex* (same cell, same step)
-  and *edge/swap* (A: x->y while B: y->x). We deliberately do NOT model agent
-  size/footprint, rotation, or "following" conflicts.
-- **Determinism / reproducibility**: planners and detectors iterate agents in
-  sorted order and use an insertion-counter tie-breaker in heaps. Keep new code
-  deterministic so experiments reproduce.
-- **`metrics`**: `total_path_length` = sum of `len(path)-1` (sum of costs);
-  `makespan` = `max(len(path)-1)` (latest arrival). `plan_metrics(paths,
-  success)` is the single source of truth — reuse it in the benchmark.
-- **Honesty in docs**: every module docstring states the simplifications. The
-  README "Honest limitations" section must stay accurate as features land.
-
-### How prioritized planning works (the current planner)
-Agents are planned one at a time in a fixed priority order. Each new agent runs
-`spacetime_astar`, treating already-planned (higher-priority) agents as moving
-obstacles via reservation tables (`_build_reservations`):
-- `vertex_block[t]` = cells occupied at time `t`,
-- `edge_block[t]` = directed moves `(from,to)` taken between `t` and `t+1` (used
-  to forbid the reverse move = a swap),
-- `horizon` = last timestep anything moves; past it the world is static and we
-  reuse the `horizon` snapshot.
-
-It is **incomplete** (a bad priority order can make a solvable instance fail —
-e.g. a high-priority agent parking on the only corridor a low-priority agent
-needs) and **suboptimal** (early agents are selfish). On failure it returns
-`PlanResult(success=False, ...)` with a message naming the stuck agent. This is
-expected and documented — do not try to make it "always succeed".
+Keep each test file standalone-runnable with an `if __name__ == "__main__":`
+PASS/FAIL runner. That pattern already exists in the suite.
 
 ---
 
-## 5. Suggested next step (recommended order)
+## 4. Key Conventions And Design Decisions
 
-The natural next milestone is the **MAPD loop**, which is what ties this to the
-paper's online pickup-and-delivery setting:
+These choices are load-bearing; preserve them unless the user explicitly wants
+to change project direction.
 
-1. `task.py`: a `Task` (pickup cell, delivery cell, release time). Maybe a
-   helper to generate random tasks on free cells.
-2. `agent.py`: lightweight agent state (id, current cell, assigned task,
-   phase = going-to-pickup / going-to-delivery / idle).
-3. `simulator.py`: a **simplified Token-Passing** loop:
-   - tasks enter an open pool at their release time,
-   - idle agents claim a task (e.g. nearest available pickup),
-   - call the existing planner to route claimed agents (reuse
-     `spacetime_astar` / prioritized planning — do NOT rewrite path search),
-   - step the world one timestep; when an agent reaches a pickup then delivery,
-     complete the task and free the agent,
-   - record metrics: throughput (tasks/timestep), avg service time, makespan.
-   Keep it a clear loop; cite which simplifications differ from real Token
-   Passing (e.g. no reservation of "endpoints", simpler task assignment).
-4. Then `visualize.py` (matplotlib) and `benchmark.py` (pandas -> CSV).
-
-Reuse existing modules aggressively; the collision checker is the cross-check
-for any new planner output.
+- Coordinates are `(row, col)` tuples. `row` grows downward, `col` grows right.
+  Do not switch to `(x, y)`.
+- Movement is 4-connected, unit step cost, no diagonals.
+- Paths are lists of cells indexed by timestep: `path[t]` is where the agent is
+  at time `t`.
+- Once a path ends, collision checking and reservation logic assume the agent
+  parks on the final cell.
+- Only two MAPF collision types are modeled: vertex conflicts and edge-swap
+  conflicts. There is no robot footprint, rotation, velocity, or following
+  conflict model.
+- Determinism matters. Existing planners sort IDs and use deterministic
+  tie-breakers. New experiments should be reproducible with seeds.
+- Keep docs honest. Do not call this full Token Passing, complete, optimal, or a
+  reproduction of the MAPD paper.
 
 ---
 
-## 6. Gotchas
+## 5. How The Planning Pieces Work
 
-- Windows + PowerShell environment. Use `python` (Python 3.11 is installed).
-- `numpy`, `matplotlib`, `pandas` are installed; **`pytest` is not**.
-- `GridMap.grid` is a numpy array indexed `grid[row, col]` (0=free, 1=obstacle).
-- `spacetime_astar` has a finite time bound (`horizon + #free_cells + 1`) so it
-  terminates and returns `None` when no conflict-free path exists — don't remove
-  that bound or it can loop on unsolvable instances.
-- Keep each test file runnable standalone (the `__main__` PASS/FAIL runner).
+### Static prioritized planning
+
+`minimapd/planners.py` plans agents one at a time in priority order. Each new
+agent runs `spacetime_astar`, avoiding already-planned higher-priority paths as
+moving obstacles. It forbids:
+- vertex conflict: two agents in the same cell at the same timestep,
+- edge-swap conflict: agents traversing the same edge in opposite directions in
+  the same timestep.
+
+This is incomplete and suboptimal. A bad priority order can fail even when a
+solution exists. That is expected and documented.
+
+### Simplified Token Passing-style MAPD planner
+
+`minimapd/token_passing.py` has two central classes:
+- `TokenReservationTable`: shared token mapping `agent_id -> reserved path`
+- `SimplifiedTokenPassingPlanner`: gives idle agents the token one at a time
+
+When an agent is idle:
+1. It receives the token.
+2. It greedily selects an available task.
+3. It plans `current -> pickup -> delivery` using `spacetime_astar`.
+4. It avoids all other paths already stored in the token.
+5. It writes its reserved path back to the token and releases it.
+
+Agents without tasks reserve a one-cell wait path at their current location.
+Because the planner treats the final path cell as parked forever, this means
+"I am waiting here; do not route another agent through me."
+
+Important simplifications compared with full MAPD Token Passing research:
+- Greedy task assignment only.
+- No endpoint classification or special endpoint reservation rules.
+- No task stealing.
+- No global replanning.
+- No completeness or optimality guarantee.
+- Failed planning attempts are counted, but there is no sophisticated repair.
+
+### Simulator loop
+
+`minimapd/simulator.py` owns the online loop:
+1. Generate random tasks.
+2. Let idle agents use the simplified Token Passing-style planner.
+3. Move each agent one timestep along its current path.
+4. Update pickup/delivery status and complete tasks.
+5. Record metrics.
+
+Metrics currently include:
+- `completed_tasks`
+- `average_completion_time`
+- `average_service_time`
+- `throughput`
+- `throughput_over_time`
+- `failed_plans`
+- `replans` (currently always 0)
+- `current_timestep`
+- `pending_tasks`
+
+---
+
+## 6. Browser Viewer / Export Format
+
+`examples/export_simulation.py` runs a Python simulation and writes:
+
+```text
+outputs/simulation.json
+```
+
+The JSON includes:
+- `grid.width`, `grid.height`, `grid.obstacles`
+- top-level `obstacles` for easy viewer access
+- `agents`
+- `tasks`
+- `frames`
+- `metrics`
+
+Each frame includes:
+- `timestep`
+- `agent_positions`
+- `agent_statuses`
+- `active_tasks`
+- `completed_task_count`
+- `planned_paths`
+
+`viewer/app.js` renders the data on an HTML canvas:
+- shelves/obstacles
+- agents with labels
+- pickup/delivery markers
+- optional planned paths
+- timestep, completed task count, average service time
+- agent/task side lists
+- play, pause, step forward, step backward, reset, speed slider
+
+This is deliberately not React, not a backend, and not a dashboard. It is a
+local debugging and teaching tool.
+
+---
+
+## 7. Current Working Tree Notes
+
+At the time this handoff was updated, the recent viewer/export work was not
+committed. Expected changed/untracked files include:
+
+- `README.md`
+- `HANDOFF.md`
+- `examples/export_simulation.py`
+- `outputs/simulation.json`
+- `tests/test_export_simulation.py`
+- `viewer/index.html`
+- `viewer/style.css`
+- `viewer/app.js`
+- `viewer/sample_simulation.json`
+
+Earlier MAPD/token files may already be present but uncommitted depending on
+when the next instance picks up:
+
+- `minimapd/agent.py`
+- `minimapd/task.py`
+- `minimapd/simulator.py`
+- `minimapd/token_passing.py`
+- `tests/test_simulator.py`
+- `tests/test_token_passing.py`
+- `examples/mapd_demo.py`
+- `examples/token_passing_comparison_demo.py`
+
+Generated `__pycache__` files may appear modified after running Python. They are
+test/run noise only; do not include them in meaningful changes.
+
+---
+
+## 8. Suggested Next Steps
+
+Reasonable next milestones:
+
+1. Add a lightweight benchmark script that sweeps seeds, task rates, and agent
+   counts, then writes CSV results.
+2. Add a matplotlib animation only if useful; the browser viewer may already be
+   enough for educational debugging.
+3. Add more simulator tests around collision-free token reservations over time.
+4. Add a small README screenshot or GIF only after the viewer is visually
+   checked in a real browser.
+5. Consider cleaning up tracked bytecode if any `__pycache__` files are already
+   in git, but do not mix that cleanup with feature work unless the user asks.
+
+Do not add ROS, a web framework, a database, or a production-style architecture.
