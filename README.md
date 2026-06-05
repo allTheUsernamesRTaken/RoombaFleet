@@ -27,35 +27,40 @@ This repo is being built in milestones. **Implemented so far:**
 | `minimapd/astar.py` | Single-agent A* shortest path (4-connected, Manhattan heuristic) |
 | `minimapd/collisions.py` | Multi-agent vertex/edge collision checks over time, with path padding |
 | `minimapd/planners.py` | Prioritized planning baseline + time-expanded (space-time) A* + metrics |
+| `minimapd/task.py` | Pickup-and-delivery task definition + random task generator |
+| `minimapd/agent.py` | Lightweight agent state for the simulator |
+| `minimapd/simulator.py` | Simple online MAPD loop: generate, assign, plan, move, complete, collect metrics |
 | `examples/simple_demo.py` | End-to-end tour: A*, prioritized planning (5 agents), collision check, metrics, ASCII timeline |
+| `examples/mapd_demo.py` | 50-timestep pickup-and-delivery demo with 5 agents |
 | `tests/test_astar.py` | Unit tests for A* and the grid |
 | `tests/test_collisions.py` | Unit tests for the collision checker |
 | `tests/test_planners.py` | Unit tests for prioritized planning (incl. head-on swap avoidance) |
+| `tests/test_simulator.py` | Unit tests for task generation, assignment, completion, and failed-plan counting |
 
-**Planned (not built yet):** pickup-and-delivery tasks, multiple agents,
-collision checks in time, a prioritized-planning baseline, a simplified
-Token-Passing-style MAPD loop, simulation metrics, a matplotlib animation, and
-a benchmark script. The intended final layout is:
+**Planned (not built yet):** a matplotlib animation and a benchmark script. The
+intended final layout is:
 
 ```
 minimapd/
   __init__.py
   grid.py          # done
   astar.py         # done
-  task.py          # planned: pickup/delivery task definition
-  agent.py         # planned: agent state
+  task.py          # done: pickup/delivery task definition + generator
+  agent.py         # done: agent state
   collisions.py    # done: vertex/edge collision checks over time
   planners.py      # done: prioritized planning baseline (space-time A*)
-  simulator.py     # planned: the MAPD / token-passing loop
+  simulator.py     # done: simple MAPD / token-passing-style loop
   visualize.py     # planned: matplotlib animation
   benchmark.py     # planned: experiment runner -> CSV
 examples/
   simple_demo.py     # done (A* + prioritized planning + collisions + metrics + viz)
+  mapd_demo.py       # done (online pickup-and-delivery loop)
   benchmark_demo.py  # planned
 tests/
   test_astar.py    # done
   test_collisions.py # done
   test_planners.py # done
+  test_simulator.py # done
 README.md
 requirements.txt
 ```
@@ -79,6 +84,16 @@ It runs five short sections: (1) A* for one agent (with an `S`/`G`/`*`/`#`/`.`
 ASCII picture), (2) prioritized planning for 5 agents, (3) a collision check on
 the joint plan, (4) total-path-length and makespan metrics, and (5) a
 step-by-step ASCII "animation" of the agents moving without colliding.
+
+For the online pickup-and-delivery loop:
+
+```bash
+python examples/mapd_demo.py
+```
+
+It runs 50 timesteps with 5 agents and prints completed tasks, average
+completion time, throughput, current agent positions, pending tasks, failed
+plans, and replans.
 
 ## Run the tests
 
@@ -110,6 +125,10 @@ right, which matches how the ASCII map is printed. Movement is **4-connected**
   time in a fixed priority order, so it is *incomplete* (a bad order can make a
   solvable instance fail) and *suboptimal* (early agents are selfish). CBS and
   other complete/optimal methods are intentionally **not** implemented.
+- The MAPD simulator is also simplified. It assigns oldest tasks first, chooses
+  a nearest idle agent when that is easy to check, plans one pickup-delivery
+  route per assignment, and does not do task stealing, endpoint management, or
+  global replanning.
 - Obstacles are fully blocking. We don't model shelves you can drive under but
   not stop on.
 - A `wait` action exists only as an opt-in hook (`astar(..., allow_wait=True)`)

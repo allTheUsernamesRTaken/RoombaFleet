@@ -10,13 +10,16 @@ Currently implemented:
     * astar       - single-agent shortest path on the grid (4-connected)
     * collisions  - multi-agent vertex/edge collision checks over time
     * planners    - prioritized planning baseline (space-time A*)
+    * task/agent  - lightweight MAPD task and agent state
+    * simulator   - a small online pickup-and-delivery loop
 
-Planned (not built yet): tasks, agents, a Token-Passing-style MAPD loop,
-animation, benchmarks. See README.md for the honest status and limitations.
+Planned (not built yet): animation and benchmarks. See README.md for the
+honest status and limitations.
 """
 
 from .grid import GridMap
 from .astar import astar, manhattan
+from .agent import AGENT_IDLE, AGENT_TO_DELIVERY, AGENT_TO_PICKUP, Agent
 from .collisions import (
     Collision,
     pad_paths,
@@ -31,11 +34,17 @@ from .planners import (
     spacetime_astar,
     plan_metrics,
 )
+from .simulator import Simulator
+from .task import TASK_ASSIGNED, TASK_AVAILABLE, TASK_COMPLETED, RandomTaskGenerator, Task
 
 __all__ = [
     "GridMap",
     "astar",
     "manhattan",
+    "Agent",
+    "AGENT_IDLE",
+    "AGENT_TO_PICKUP",
+    "AGENT_TO_DELIVERY",
     "Collision",
     "pad_paths",
     "detect_vertex_collisions",
@@ -46,5 +55,11 @@ __all__ = [
     "prioritized_planning",
     "spacetime_astar",
     "plan_metrics",
+    "Task",
+    "RandomTaskGenerator",
+    "TASK_AVAILABLE",
+    "TASK_ASSIGNED",
+    "TASK_COMPLETED",
+    "Simulator",
 ]
 __version__ = "0.1.0"
