@@ -50,6 +50,25 @@ def test_simulator_completes_one_manual_task():
     assert sim.agents[1].status == "idle"
 
 
+def test_simulator_metrics_are_sane_after_completion():
+    grid = GridMap.empty(2, 3)
+    sim = Simulator(grid, [Agent(1, (0, 0))])
+    sim.add_task(Task(1, pickup=(0, 1), delivery=(1, 2), created_time=0))
+
+    sim.run(4)
+    metrics = sim.metrics()
+
+    assert metrics["current_timestep"] == 4
+    assert metrics["completed_tasks"] == 1
+    assert metrics["average_completion_time"] == 3
+    assert metrics["average_service_time"] == 3
+    assert metrics["throughput"] == 0.25
+    assert metrics["throughput_over_time"] == [0.0, 0.0, 1 / 3, 0.25]
+    assert metrics["pending_tasks"] == 0
+    assert metrics["failed_plans"] == 0
+    assert metrics["replans"] == 0
+
+
 def test_oldest_task_goes_to_nearest_idle_agent():
     grid = GridMap.empty(1, 7)
     sim = Simulator(grid, [Agent(1, (0, 0)), Agent(2, (0, 6))])

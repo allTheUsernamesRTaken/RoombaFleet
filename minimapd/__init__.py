@@ -14,8 +14,7 @@ Currently implemented:
     * token_passing - simplified Token Passing-style online MAPD planner
     * simulator   - a small online pickup-and-delivery loop
 
-Planned (not built yet): animation and benchmarks. See README.md for the
-honest status and limitations.
+See README.md for the honest status and limitations.
 """
 
 from .grid import GridMap

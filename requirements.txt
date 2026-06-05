@@ -1,5 +1,5 @@
 # MiniMAPD dependencies (keep this list small on purpose).
 numpy>=1.23
 matplotlib>=3.5
-pandas>=1.4      # only used by the benchmark script (later milestone)
+pandas>=1.4      # optional for ad hoc CSV analysis
 pytest>=7.0      # only needed to run the test suite
