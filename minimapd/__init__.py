@@ -11,6 +11,7 @@ Currently implemented:
     * collisions  - multi-agent vertex/edge collision checks over time
     * planners    - prioritized planning baseline (space-time A*)
     * task/agent  - lightweight MAPD task and agent state
+    * token_passing - simplified Token Passing-style online MAPD planner
     * simulator   - a small online pickup-and-delivery loop
 
 Planned (not built yet): animation and benchmarks. See README.md for the
@@ -36,6 +37,7 @@ from .planners import (
 )
 from .simulator import Simulator
 from .task import TASK_ASSIGNED, TASK_AVAILABLE, TASK_COMPLETED, RandomTaskGenerator, Task
+from .token_passing import SimplifiedTokenPassingPlanner, TokenReservationTable
 
 __all__ = [
     "GridMap",
@@ -60,6 +62,8 @@ __all__ = [
     "TASK_AVAILABLE",
     "TASK_ASSIGNED",
     "TASK_COMPLETED",
+    "SimplifiedTokenPassingPlanner",
+    "TokenReservationTable",
     "Simulator",
 ]
 __version__ = "0.1.0"

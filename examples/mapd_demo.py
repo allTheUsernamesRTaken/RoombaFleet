@@ -4,9 +4,9 @@ Run it with:
 
     python examples/mapd_demo.py
 
-This extends the static MAPF demo into MAPD: tasks appear over time, idle
-agents claim the oldest tasks, and each agent plans current -> pickup ->
-delivery with the existing space-time A* planner.
+This extends the static MAPF demo into MAPD using a simplified Token
+Passing-style loop. Tasks appear over time, idle agents receive a shared token,
+and each chosen route is reserved before the next idle agent plans.
 """
 
 import os
@@ -59,7 +59,7 @@ def main() -> None:
     print("=" * 48)
     print(f"current timestep        : {metrics['current_timestep']}")
     print(f"completed tasks         : {metrics['completed_tasks']}")
-    print(f"average completion time : {metrics['average_completion_time']:.2f} timesteps")
+    print(f"average service time    : {metrics['average_service_time']:.2f} timesteps")
     print(f"throughput              : {metrics['throughput']:.3f} tasks/timestep")
     print(f"failed plans            : {metrics['failed_plans']}")
     print(f"replans                 : {metrics['replans']}")
