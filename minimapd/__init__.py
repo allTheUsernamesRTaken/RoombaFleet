@@ -9,10 +9,10 @@ Currently implemented:
     * GridMap     - the warehouse grid (free cells / obstacles) + ASCII rendering
     * astar       - single-agent shortest path on the grid (4-connected)
     * collisions  - multi-agent vertex/edge collision checks over time
+    * planners    - prioritized planning baseline (space-time A*)
 
-Planned (not built yet): tasks, agents, prioritized planning, a
-Token-Passing-style MAPD loop, metrics, animation, benchmarks.
-See README.md for the honest status and limitations.
+Planned (not built yet): tasks, agents, a Token-Passing-style MAPD loop,
+animation, benchmarks. See README.md for the honest status and limitations.
 """
 
 from .grid import GridMap
@@ -25,6 +25,12 @@ from .collisions import (
     detect_collisions,
     has_collision,
 )
+from .planners import (
+    PlanResult,
+    prioritized_planning,
+    spacetime_astar,
+    plan_metrics,
+)
 
 __all__ = [
     "GridMap",
@@ -36,5 +42,9 @@ __all__ = [
     "detect_edge_collisions",
     "detect_collisions",
     "has_collision",
+    "PlanResult",
+    "prioritized_planning",
+    "spacetime_astar",
+    "plan_metrics",
 ]
 __version__ = "0.1.0"

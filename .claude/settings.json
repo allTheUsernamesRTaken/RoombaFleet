@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(python tests/test_collisions.py)"
+      "Bash(python tests/test_collisions.py)",
+      "Bash(python examples/prioritized_demo.py)",
+      "Bash(python tests/test_planners.py)"
     ]
   }
 }

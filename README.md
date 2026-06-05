@@ -26,9 +26,12 @@ This repo is being built in milestones. **Implemented so far:**
 | `minimapd/grid.py` | `GridMap` warehouse grid (free cells / obstacles), ASCII rendering, neighbor queries |
 | `minimapd/astar.py` | Single-agent A* shortest path (4-connected, Manhattan heuristic) |
 | `minimapd/collisions.py` | Multi-agent vertex/edge collision checks over time, with path padding |
+| `minimapd/planners.py` | Prioritized planning baseline + time-expanded (space-time) A* + metrics |
 | `examples/simple_demo.py` | Plans and prints a path on a small warehouse map |
+| `examples/prioritized_demo.py` | Plans 5 agents by priority, prints metrics, verifies no collisions |
 | `tests/test_astar.py` | Unit tests for A* and the grid |
 | `tests/test_collisions.py` | Unit tests for the collision checker |
+| `tests/test_planners.py` | Unit tests for prioritized planning (incl. head-on swap avoidance) |
 
 **Planned (not built yet):** pickup-and-delivery tasks, multiple agents,
 collision checks in time, a prioritized-planning baseline, a simplified
@@ -43,16 +46,18 @@ minimapd/
   task.py          # planned: pickup/delivery task definition
   agent.py         # planned: agent state
   collisions.py    # done: vertex/edge collision checks over time
-  planners.py      # planned: prioritized planning baseline
+  planners.py      # done: prioritized planning baseline (space-time A*)
   simulator.py     # planned: the MAPD / token-passing loop
   visualize.py     # planned: matplotlib animation
   benchmark.py     # planned: experiment runner -> CSV
 examples/
-  simple_demo.py   # done
-  benchmark_demo.py# planned
+  simple_demo.py     # done
+  prioritized_demo.py# done
+  benchmark_demo.py  # planned
 tests/
   test_astar.py    # done
   test_collisions.py # done
+  test_planners.py # done
 README.md
 requirements.txt
 ```
@@ -98,10 +103,13 @@ right, which matches how the ASCII map is printed. Movement is **4-connected**
 
 ## Honest limitations
 
-- A* here is **single-agent and timeless**: it ignores other agents. Real MAPD
-  needs collision avoidance in *space-time* (two agents can't occupy the same
-  cell at the same step, nor swap across an edge). That layer is a later
-  milestone.
+- The plain `astar` is **single-agent and timeless**. Multi-agent avoidance
+  lives in `planners.spacetime_astar` (states are `(cell, timestep)`), which the
+  prioritized planner uses.
+- **Prioritized planning is a baseline, not a solver.** It plans agents one at a
+  time in a fixed priority order, so it is *incomplete* (a bad order can make a
+  solvable instance fail) and *suboptimal* (early agents are selfish). CBS and
+  other complete/optimal methods are intentionally **not** implemented.
 - Obstacles are fully blocking. We don't model shelves you can drive under but
   not stop on.
 - A `wait` action exists only as an opt-in hook (`astar(..., allow_wait=True)`)
